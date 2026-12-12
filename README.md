@@ -1,7 +1,7 @@
 # TriCore · AI 金融教練
 
-[![CI](https://github.com/your-github-username/tricore/actions/workflows/ci.yml/badge.svg)](https://github.com/your-github-username/tricore/actions/workflows/ci.yml)
-[![Pages](https://github.com/your-github-username/tricore/actions/workflows/pages.yml/badge.svg)](https://github.com/your-github-username/tricore/pages)
+[![CI](https://github.com/houquanlin38-dev/tricore/actions/workflows/ci.yml/badge.svg)](https://github.com/houquanlin38-dev/tricore/actions/workflows/ci.yml)
+[![Pages](https://github.com/houquanlin38-dev/tricore/actions/workflows/pages.yml/badge.svg)](https://github.com/houquanlin38-dev/tricore/pages)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -243,9 +243,7 @@ git push -u origin main
 1. 進入倉庫 **Settings → Pages**。
 2. **Build and deployment → Source** 選擇 **GitHub Actions**（本倉庫的 `pages.yml` 會自動部署 `web/`）。
 3. 推送到 `main` 後，在 **Actions** 頁籤確認 `Deploy GitHub Pages` 成功，即可透過
-   `https://<你的使用者名稱>.github.io/tricore/` 開啟線上演示。
-
-> 若要讓 README 頂部的 CI / Pages 徽章正確顯示，請把徽章網址中的 `your-github-username` 換成你的 GitHub 使用者名稱。
+   <https://houquanlin38-dev.github.io/tricore/> 開啟線上演示（本倉庫已部署完成）。
 
 ### 協作分支規範
 
