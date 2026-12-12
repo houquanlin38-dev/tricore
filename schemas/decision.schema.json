@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tricore.local/schemas/decision.schema.json",
+  "title": "Decision",
+  "description": "行為觸發引擎的決策結果；核心三鍵與企劃書第 7 頁偽碼一致",
+  "type": "object",
+  "required": ["action", "lock_submit_seconds", "allow_llm_explanation", "matched_rules", "reason"],
+  "additionalProperties": true,
+  "properties": {
+    "action": {
+      "type": "string",
+      "description": "介入動作",
+      "enum": ["NONE", "SCAM_GUARD_INTERVENE", "LOAN_COACH"]
+    },
+    "lock_submit_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "強制冷卻秒數：熟齡 5、青年 3；貸款教練為 0"
+    },
+    "allow_llm_explanation": {
+      "type": "boolean",
+      "description": "是否允許受控 LLM 產出白話說明（旗標控管，降低延遲與幻覺）"
+    },
+    "matched_rules": {
+      "type": "array",
+      "description": "命中的確定性規則編號，供稽核日誌使用",
+      "items": {
+        "type": "string",
+        "enum": [
+          "R1_NEW_PAYEE_LARGE_AMOUNT",
+          "R2_NEW_PAYEE_REPEATED_EDITS",
+          "R3_GRU_SCAM_PROB_HIGH",
+          "R4_LOAN_LONG_DWELL",
+          "R5_GRU_HELP_PROB_HIGH"
+        ]
+      }
+    },
+    "reason": { "type": "string", "description": "人類可讀的命中原因" },
+    "user_segment": { "type": "string", "enum": ["YOUTH", "SENIOR"] }
+  }
+}

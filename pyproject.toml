@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tricore"
+version = "1.0.0"
+description = "AI 金融教練 TriCore：以行為觸發、互動閉環與防詐內嵌重構數位金融體驗（教學原型）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "TriCore Team", email = "tricore-team@example.com" },
+]
+keywords = ["fintech", "fraud-prevention", "behavior-trigger", "financial-coach", "education", "prototype"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Office/Business :: Financial",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[project.scripts]
+tricore = "tricore.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tricore*"]
+exclude = ["tests*", "web*", "schemas*"]

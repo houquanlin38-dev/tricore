@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriCore · AI 金融教練原型</title>
+  <meta name="description" content="TriCore：以行為觸發、互動閉環與防詐內嵌重構數位金融體驗（教學原型）" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-segment="YOUTH">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">T</div>
+      <div class="brand-text">
+        <h1>TriCore <span>AI 金融教練</span></h1>
+        <p>行為觸發 × 互動閉環 × 防詐內嵌 · 從被動工具箱轉為情境感知協作者</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div id="backendStatus" class="status-pill" title="前端會優先呼叫後端 API；若後端未啟動，自動改用內建規則引擎（可直接部署 GitHub Pages）">
+        <span class="dot"></span><span id="backendStatusText">偵測後端中…</span>
+      </div>
+      <div class="segment-switch" role="group" aria-label="分眾模式切換">
+        <button type="button" class="seg-btn active" data-seg="YOUTH">青年模式</button>
+        <button type="button" class="seg-btn" data-seg="SENIOR">熟齡模式</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="segmentBanner" class="segment-banner" role="status"></div>
+
+  <nav class="tabs" aria-label="功能模組">
+    <button type="button" class="tab active" data-tab="savings">1 · 儲蓄任務鏈</button>
+    <button type="button" class="tab" data-tab="transfer">2 · 支付防詐內嵌</button>
+    <button type="button" class="tab" data-tab="loan">3 · 貸款教練</button>
+    <button type="button" class="tab" data-tab="audit">稽核日誌</button>
+  </nav>
+
+  <main class="container">
+    <!-- ============ 模組 1：儲蓄任務鏈 ============ -->
+    <section id="tab-savings" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>建立儲蓄任務</h2>
+          <div class="form-grid">
+            <label class="full">任務名稱
+              <input id="svTitle" type="text" value="應急金儲蓄任務" />
+            </label>
+            <label class="full">目標金額（元）
+              <input id="svGoal" type="number" value="10000" min="1" step="100" />
+            </label>
+          </div>
+          <div class="row wrap">
+            <button type="button" id="svCreateBtn" class="btn primary">建立任務</button>
+            <button type="button" id="svStartBtn" class="btn">啟用任務</button>
+          </div>
+          <div class="preset-row" aria-label="快速填入範例任務">
+            <button type="button" class="chip" data-title="應急金儲蓄任務" data-goal="10000">應急金 10,000</button>
+            <button type="button" class="chip" data-title="旅遊基金" data-goal="30000">旅遊基金 30,000</button>
+            <button type="button" class="chip" data-title="購車首付" data-goal="100000">購車首付 100,000</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>任務狀態機與進度回饋</h2>
+          <ol class="stepper" id="svStepper">
+            <li data-state="LOCKED">鎖定</li>
+            <li data-state="ACTIVE">啟用</li>
+            <li data-state="IN_PROGRESS">進行中</li>
+            <li data-state="COMPLETED">完成</li>
+            <li data-state="BADGE_UNLOCKED">徽章</li>
+          </ol>
+          <div class="progress" aria-label="儲蓄進度">
+            <div class="progress-bar" id="svBar" style="width:0%"></div>
+          </div>
+          <p id="svProgressText" class="muted">尚未建立任務，請先「建立任務」。</p>
+          <div class="badge-wall" id="svBadges">
+            <span class="badge-empty">徽章牆：完成任務後解鎖</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>存入一筆（青年徽章回饋 / 熟齡大字提醒）</h2>
+        <div class="row">
+          <input id="svAmount" type="number" placeholder="存入金額，例如 3000" min="1" step="100" />
+          <button type="button" id="svDepositBtn" class="btn primary">存入並推進任務</button>
+        </div>
+        <div id="svFeedback" class="feedback hidden" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ 模組 2：支付防詐 ============ -->
+    <section id="tab-transfer" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>轉帳行為訊號採集</h2>
+          <p class="muted">前端互動層即時採集微行為（停留、金額修改、新收款人、模型機率），組成 BehaviorSignal 送給觸發引擎。</p>
+          <div class="form-grid">
+            <label>收款人
+              <input id="tfPayee" type="text" value="王小明" />
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="tfNewPayee" checked />
+              <span>首次轉帳給此收款人（新收款人）</span>
+            </label>
+            <label>轉帳金額（元）
+              <input id="tfAmount" type="number" value="30000" min="0" step="100" />
+            </label>
+            <label>金額修改次數（自動採集）
+              <input id="tfEdits" type="number" value="0" min="0" readonly />
+            </label>
+            <label>轉帳頁停留秒數（自動計時）
+              <input id="tfDwell" type="number" value="0" min="0" readonly />
+            </label>
+            <label class="range-line">GRU 詐騙機率（模擬模型輸出）
+              <span class="range-row">
+                <input id="tfScamProb" type="range" min="0" max="1" step="0.01" value="0.42" />
+                <b id="tfScamProbVal">0.42</b>
+              </span>
+            </label>
+            <label class="range-line">GRU 求助機率（模擬模型輸出）
+              <span class="range-row">
+                <input id="tfHelpProb" type="range" min="0" max="1" step="0.01" value="0.10" />
+                <b id="tfHelpProbVal">0.10</b>
+              </span>
+            </label>
+          </div>
+          <div class="row wrap">
+            <button type="button" id="tfDetectBtn" class="btn">即時偵測（不送出）</button>
+            <button type="button" id="tfSubmitBtn" class="btn danger">模擬送出轉帳</button>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="chip" data-scenario="youthHigh">青年高風險情境</button>
+            <button type="button" class="chip" data-scenario="seniorHigh">熟齡高風險情境</button>
+            <button type="button" class="chip" data-scenario="normal">正常小額轉帳</button>
+            <button type="button" class="chip" data-scenario="modelOnly">模型高機率兜底</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>風險評分表與觸發決策</h2>
+          <div id="tfRisk" class="risk-empty">填寫左側訊號後，點「即時偵測」或「模擬送出轉帳」。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>即時事件流（使用者操作事件流 → 行為觸發引擎）</h2>
+        <ul id="eventStream" class="event-stream">
+          <li class="event-empty">尚未有事件，操作上方表單後將在此顯示。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 模組 3：貸款教練 ============ -->
+    <section id="tab-loan" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>① 貸款本息試算</h2>
+          <div class="form-grid">
+            <label>貸款本金（元）
+              <input id="lnPrincipal" type="number" value="120000" min="1" step="1000" />
+            </label>
+            <label>年利率（%，由使用者輸入）
+              <input id="lnRate" type="number" value="12" step="0.01" min="0" />
+            </label>
+            <label>期數（月）
+              <select id="lnMonths">
+                <option value="12">12 期</option>
+                <option value="24" selected>24 期</option>
+                <option value="36">36 期</option>
+                <option value="60">60 期</option>
+              </select>
+            </label>
+            <label>還款方式
+              <select id="lnMethod">
+                <option value="EQUAL_INSTALLMENT">等額本息（每月固定）</option>
+                <option value="EQUAL_PRINCIPAL">等額本金（逐月遞減）</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button type="button" id="lnCalcBtn" class="btn primary">開始試算</button>
+          </div>
+          <div id="lnResult" class="loan-result"></div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h2>② 防代辦話術檢測</h2>
+            <textarea id="lnScamText" rows="3" placeholder="貼上對方傳來的話術，例如：我可以幫你代辦貸款，保證包過，只要先繳手續費，再把驗證碼給我代接電話…"></textarea>
+            <div class="row">
+              <button type="button" id="lnScamBtn" class="btn">檢測話術</button>
+              <button type="button" id="lnScamSampleBtn" class="btn ghost">填入範例話術</button>
+            </div>
+            <div id="lnScamResult"></div>
+          </div>
+
+          <div class="card">
+            <h2>③ 資格盤點與信用養成</h2>
+            <div class="form-grid">
+              <label>月收入（元）
+                <input id="elIncome" type="number" value="28000" min="0" />
+              </label>
+              <label>信用分數（模擬）
+                <input id="elScore" type="number" value="640" min="0" max="1000" />
+              </label>
+              <label>月負債比（0–1）
+                <input id="elRatio" type="number" value="0.55" step="0.01" min="0" max="1" />
+              </label>
+              <label>近期待逾期月數
+                <input id="elOverdue" type="number" value="1" min="0" />
+              </label>
+            </div>
+            <div class="row">
+              <button type="button" id="elBtn" class="btn primary">盤點資格</button>
+            </div>
+            <div id="elResult"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 稽核日誌 ============ -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="card">
+        <div class="row between">
+          <h2>LAYER 04 稽核日誌</h2>
+          <div class="row">
+            <button type="button" id="auditRefreshBtn" class="btn">重新整理</button>
+            <button type="button" id="auditClearBtn" class="btn ghost">清除本機事件</button>
+          </div>
+        </div>
+        <p id="auditMode" class="muted"></p>
+        <div id="auditList" class="audit-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 高風險冷卻阻斷彈窗 ============ -->
+  <div id="guardOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guardTitle">
+    <div class="modal guard-modal">
+      <div class="guard-head">
+        <div class="guard-icon" aria-hidden="true">!</div>
+        <div>
+          <h2 id="guardTitle">偵測到高風險轉帳，已啟動防詐閘門</h2>
+          <p id="guardSub">AI 只提供建議與引導，交易須由您顯式確認；系統掌握風控決策。</p>
+        </div>
+      </div>
+      <div id="guardRisk" class="guard-risk"></div>
+
+      <div class="cooldown">
+        <div class="cooldown-ring" id="cooldownRing">
+          <span id="cooldownSec">3</span><small>秒</small>
+        </div>
+        <p id="cooldownText">冷卻緩衝中，請先完成下方目的釐清…</p>
+      </div>
+
+      <div class="form-grid">
+        <label>交易目的（選擇）
+          <select id="guardPurposeType">
+            <option value="">請選擇交易目的…</option>
+            <option>親友匯款</option>
+            <option>購物付款</option>
+            <option>還款</option>
+            <option>投資理財</option>
+            <option>其他</option>
+          </select>
+        </label>
+        <label class="full">目的釐清（請用自己的話說明，至少 4 個字）
+          <textarea id="guardPurpose" rows="2" placeholder="例如：這是轉給家人的生活費，已透過電話確認是本人。"></textarea>
+        </label>
+        <label class="check-line full">
+          <input type="checkbox" id="guardAck" />
+          <span>我已核對收款人姓名、帳號與金額，且確認這是本人真實意願。</span>
+        </label>
+      </div>
+      <p id="guardError" class="form-error hidden"></p>
+      <div class="row end">
+        <button type="button" id="guardCancelBtn" class="btn">取消轉帳</button>
+        <button type="button" id="guardConfirmBtn" class="btn danger" disabled>確認送出（冷卻中）</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>TriCore 教學原型 · 所有資料皆為模擬，不連接真實交易、不構成金融建議。</p>
+    <p>AI 提供協助 · 客戶保有選擇 · 銀行掌握風控</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

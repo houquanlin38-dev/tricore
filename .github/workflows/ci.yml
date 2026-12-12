@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile all Python modules
+        run: python -m compileall -q tricore tests
+
+      - name: Validate JSON Schema contracts
+        run: |
+          python - <<'PY'
+          import glob, json
+          files = sorted(glob.glob("schemas/*.json"))
+          assert len(files) >= 3, "至少需要 3 個 JSON Schema 契約檔"
+          for f in files:
+              schema = json.load(open(f, encoding="utf-8"))
+              assert "properties" in schema and schema.get("required"), f"{f} 結構不完整"
+          print(f"OK: {len(files)} schema files valid")
+          PY
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check frontend JavaScript syntax
+        run: |
+          if command -v node >/dev/null 2>&1; then
+            node --check web/app.js && echo "app.js syntax OK"
+          else
+            echo "Node.js not available, skip JS syntax check"
+          fi

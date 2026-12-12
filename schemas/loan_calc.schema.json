@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tricore.local/schemas/loan_calc.schema.json",
+  "title": "LoanCalcResult",
+  "description": "貸款本息試算結果（企劃書第 5 頁：本息試算函式）",
+  "type": "object",
+  "required": ["method", "principal", "annual_rate", "months", "total_interest", "total_payment", "schedule_preview"],
+  "additionalProperties": true,
+  "properties": {
+    "method": {
+      "type": "string",
+      "enum": ["EQUAL_INSTALLMENT", "EQUAL_PRINCIPAL"],
+      "description": "等額本息 / 等額本金"
+    },
+    "method_label": { "type": "string" },
+    "principal": { "type": "number", "exclusiveMinimum": 0 },
+    "annual_rate": { "type": "number", "minimum": 0, "description": "年利率（%），由使用者輸入，系統不編造利率" },
+    "months": { "type": "integer", "minimum": 1 },
+    "monthly_payment": { "type": "number", "description": "等額本息：每月固定還款" },
+    "monthly_principal": { "type": "number", "description": "等額本金：每月固定本金" },
+    "first_month_payment": { "type": "number", "description": "等額本金：首月還款" },
+    "last_month_payment": { "type": "number", "description": "等額本金：末月還款" },
+    "total_interest": { "type": "number", "minimum": 0 },
+    "total_payment": { "type": "number", "minimum": 0 },
+    "schedule_preview": {
+      "type": "array",
+      "description": "前 3 期攤還明細預覽",
+      "items": {
+        "type": "object",
+        "required": ["month", "principal", "interest", "payment", "remaining"],
+        "properties": {
+          "month": { "type": "integer" },
+          "principal": { "type": "number" },
+          "interest": { "type": "number" },
+          "payment": { "type": "number" },
+          "remaining": { "type": "number" }
+        }
+      }
+    },
+    "note": { "type": "string" }
+  }
+}

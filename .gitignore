@@ -1,0 +1,35 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- 執行期產物（保留 logs/ 目錄，忽略實際日誌）----
+logs/*.jsonl
+logs/*.log
+demo_run.txt
+test_run.txt
+*.tmp
+
+# ---- 環境變數（含 LLM API Key，切勿提交）----
+.env
+.env.*
+!.env.example
+
+# ---- IDE / 作業系統 ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

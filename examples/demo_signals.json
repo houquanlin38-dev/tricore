@@ -1,0 +1,80 @@
+{
+  "description": "TriCore 行為訊號示範資料。可使用 python -m tricore.cli decide --json '<signal>' 單筆測試，或 POST 到 /api/decide。",
+  "signals": [
+    {
+      "name": "青年高風險轉帳：新收款人 + 30,000 元臨界 + 修改 3 次",
+      "expected_action": "SCAM_GUARD_INTERVENE",
+      "expected_lock_seconds": 3,
+      "signal": {
+        "screen": "TRANSFER",
+        "user_segment": "YOUTH",
+        "is_new_payee": true,
+        "transfer_amount": 30000,
+        "amount_edits": 3,
+        "dwell_seconds": 12,
+        "gru_scam_prob": 0.42,
+        "gru_help_prob": 0.10
+      }
+    },
+    {
+      "name": "熟齡高風險轉帳：同情境，冷卻緩衝延長為 5 秒",
+      "expected_action": "SCAM_GUARD_INTERVENE",
+      "expected_lock_seconds": 5,
+      "signal": {
+        "screen": "TRANSFER",
+        "user_segment": "SENIOR",
+        "is_new_payee": true,
+        "transfer_amount": 30000,
+        "amount_edits": 3,
+        "dwell_seconds": 12,
+        "gru_scam_prob": 0.42,
+        "gru_help_prob": 0.0
+      }
+    },
+    {
+      "name": "GRU 模型高機率兜底：金額未達門檻但詐騙機率 0.78",
+      "expected_action": "SCAM_GUARD_INTERVENE",
+      "expected_lock_seconds": 3,
+      "signal": {
+        "screen": "TRANSFER",
+        "user_segment": "YOUTH",
+        "is_new_payee": false,
+        "transfer_amount": 5000,
+        "amount_edits": 0,
+        "dwell_seconds": 0,
+        "gru_scam_prob": 0.78,
+        "gru_help_prob": 0.0
+      }
+    },
+    {
+      "name": "貸款試算猶豫：停留 30 秒（≥25）",
+      "expected_action": "LOAN_COACH",
+      "expected_lock_seconds": 0,
+      "signal": {
+        "screen": "LOAN_CALC",
+        "user_segment": "YOUTH",
+        "is_new_payee": false,
+        "transfer_amount": 0,
+        "amount_edits": 0,
+        "dwell_seconds": 30,
+        "gru_scam_prob": 0.0,
+        "gru_help_prob": 0.40
+      }
+    },
+    {
+      "name": "一般小額轉帳：不介入",
+      "expected_action": "NONE",
+      "expected_lock_seconds": 0,
+      "signal": {
+        "screen": "TRANSFER",
+        "user_segment": "YOUTH",
+        "is_new_payee": false,
+        "transfer_amount": 1200,
+        "amount_edits": 0,
+        "dwell_seconds": 5,
+        "gru_scam_prob": 0.05,
+        "gru_help_prob": 0.05
+      }
+    }
+  ]
+}

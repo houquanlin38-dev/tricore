@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tricore.local/schemas/transfer_risk.schema.json",
+  "title": "TransferRisk",
+  "description": "支付防詐風險評分表回應（企劃書第 5 頁：風險評分表與冷卻阻斷頁）",
+  "type": "object",
+  "required": ["score", "level", "items", "blocked_by_hard_rule", "decision", "recommendation"],
+  "additionalProperties": true,
+  "properties": {
+    "score": { "type": "integer", "minimum": 0, "maximum": 100, "description": "加權風險分數" },
+    "level": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+      "description": "LOW<25、MEDIUM 25–49、HIGH 50–69、CRITICAL≥70"
+    },
+    "level_label": { "type": "string" },
+    "items": {
+      "type": "array",
+      "description": "可解釋的加權明細",
+      "items": {
+        "type": "object",
+        "required": ["code", "label", "points", "detail"],
+        "properties": {
+          "code": { "type": "string" },
+          "label": { "type": "string" },
+          "points": { "type": "integer" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "blocked_by_hard_rule": { "type": "boolean", "description": "是否被確定性硬規則閘門阻斷" },
+    "decision": {
+      "type": "object",
+      "required": ["action", "lock_submit_seconds", "allow_llm_explanation", "matched_rules"],
+      "properties": {
+        "action": { "type": "string", "enum": ["NONE", "SCAM_GUARD_INTERVENE", "LOAN_COACH"] },
+        "lock_submit_seconds": { "type": "integer", "minimum": 0 },
+        "allow_llm_explanation": { "type": "boolean" },
+        "matched_rules": { "type": "array", "items": { "type": "string" } },
+        "reason": { "type": "string" }
+      }
+    },
+    "recommendation": { "type": "string", "description": "給使用者的處置建議" }
+  }
+}

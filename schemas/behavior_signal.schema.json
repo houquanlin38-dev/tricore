@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tricore.local/schemas/behavior_signal.schema.json",
+  "title": "BehaviorSignal",
+  "description": "前端互動層採集、送給行為觸發引擎的單筆行為訊號（企劃書 LAYER 01→LAYER 02）",
+  "type": "object",
+  "required": ["screen", "user_segment"],
+  "additionalProperties": true,
+  "properties": {
+    "screen": {
+      "type": "string",
+      "description": "當前畫面",
+      "enum": ["TRANSFER", "LOAN_CALC", "SAVINGS", "HOME", "OTHER"]
+    },
+    "user_segment": {
+      "type": "string",
+      "description": "分眾：青年 / 熟齡",
+      "enum": ["YOUTH", "SENIOR"]
+    },
+    "is_new_payee": { "type": "boolean", "description": "是否首次轉帳給此收款人" },
+    "transfer_amount": { "type": "number", "minimum": 0, "description": "轉帳金額（元），不可為負數" },
+    "amount_edits": { "type": "integer", "minimum": 0, "description": "金額欄位被修改次數" },
+    "dwell_seconds": { "type": "number", "minimum": 0, "description": "在當前畫面停留秒數" },
+    "gru_scam_prob": { "type": "number", "minimum": 0, "maximum": 1, "description": "輕量 GRU 詐騙機率（模擬模型輸出）" },
+    "gru_help_prob": { "type": "number", "minimum": 0, "maximum": 1, "description": "輕量 GRU 求助機率（模擬模型輸出）" },
+    "session_id": { "type": "string", "description": "前端工作階段編號，用於稽核串接" }
+  }
+}

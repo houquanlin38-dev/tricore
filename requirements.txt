@@ -1,0 +1,15 @@
+# TriCore 核心僅使用 Python 3.10+ 標準函式庫，零第三方依賴。
+#
+# 執行測試：  python -m unittest discover -s tests -v
+# 命令列演示：python -m tricore.cli demo
+# 啟動服務：  python -m tricore.server
+#
+# 「受控 LLM」說明層同樣使用標準庫 urllib 呼叫 OpenAI 相容端點，無需安裝套件，
+# 只要設定環境變數（未設定時自動使用離線模板，功能完整）：
+#
+#   TRICORE_LLM_BASE_URL=https://api.openai.com/v1
+#   TRICORE_LLM_API_KEY=sk-xxxx
+#   TRICORE_LLM_MODEL=gpt-4o-mini
+#
+# 若要在本機以 editable 模式安裝（可選）：
+#   pip install -e .
